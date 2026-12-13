@@ -227,6 +227,18 @@ const label = (f: Flow): string => {
   return `${f.phase === 'review' ? s.review : s.tasks} ${count}`
 }
 
+// A savvy worker's type is `savvy-light`, or `savvy-flow:savvy-light` when the plugin namespace is shown.
+const isSavvy = (type: string): boolean => /(^|:)savvy-/.test(type)
+
+// The flow as the band draws it: the running count comes from the live agent runs. When the orchestrator
+// has not reported a task count, the savvy runs of this flow stand in for it, so the bar still moves.
+const liveFlow = (f: Flow, list: AgentRun[]): Flow => {
+  const runs = list.filter(a => isSavvy(a.type))
+  const running = runs.filter(a => a.status === 'running').length
+  if (f.total || f.isFinished || runs.length === 0) return { ...f, running }
+  return { ...f, running, total: runs.length, done: runs.length - running }
+}
+
 const ratio = (f: Flow): number => (f.isFinished ? 1 : f.total ? f.done / f.total : 0)
 
 // Deterministic noise so the dither does not shimmer between redraws.
@@ -922,24 +934,21 @@ export const register: Register = (on, options) => {
     return { result: matched ? 'ok' : `ignored: no panel row for agent ${agentId}` }
   })
 
-  // Safety net: worker launches move the faint layer even if the orchestrator forgets to report.
+  // Safety net: a worker launch moves the flow out of planning even if the orchestrator forgets to report.
+  // Claude Code now runs subagents in the background, so the Agent call returns as soon as the worker starts:
+  // the running count is taken from the agents list when the band is drawn, never from this call's lifetime.
   on('tool.call', { tool: 'Agent' }, async ($, e, next) => {
     const type = String(e.subagent_type ?? '')
-    if (!type.startsWith('savvy-')) return next(e)
-
+    if (!isSavvy(type)) return next(e)
     await update($, flow, prev => {
       const base = prev && !prev.isFinished ? { ...blank(), ...prev } : blank()
-      return { ...base, running: base.running + 1, phase: base.phase === 'plan' ? 'delegate' : base.phase }
+      return { ...base, phase: base.phase === 'plan' ? 'delegate' : base.phase }
     })
-    try {
-      return await next(e)
-    } finally {
-      await update($, flow, prev => (prev ? { ...prev, running: Math.max(0, prev.running - 1) } : prev))
-    }
+    return next(e)
   })
 
   on('agent.spawn', async ($, e, next) => {
-    const isUnbriefed = e.subagentType.startsWith('savvy-') && !e.prompt.includes(STEP_TOOL)
+    const isUnbriefed = isSavvy(e.subagentType) && !e.prompt.includes(STEP_TOOL)
     const started = await next(isUnbriefed ? { ...e, prompt: e.prompt + STEP_BRIEF } : e)
     if (started.deny !== undefined) return started
 
@@ -964,7 +973,7 @@ export const register: Register = (on, options) => {
       return [...list.filter(a => a.id !== run.id), run].slice(-200)
     })
     await update($, now, () => at)
-    if (e.subagentType.startsWith('savvy-')) {
+    if (isSavvy(e.subagentType)) {
       const f = await read($, flow)
       await autoOpen($, f && !f.isFinished ? f.title : 'savvy-flow')
     } else if (options.autoOpen === 'any') {
@@ -1247,8 +1256,8 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    const f = await read($, flow)
-    if (f === null || e.props.hasSurvey) return next(e)
+    const stored = await read($, flow)
+    if (stored === null || e.props.hasSurvey) return next(e)
     // Draw this row with the other mods' bands beneath it. Claude Code's own placeholder ({ type: 'engine' }) is
     // never nested: the desktop drops a band that nests it.
     const drawn = await Promise.resolve(next(e)).catch(() => null)
@@ -1257,6 +1266,7 @@ export const register: Register = (on, options) => {
     const ui = $.ui.resolve(e)
     const { Box, Text, Button } = ui
     const list = await read($, agents)
+    const f = liveFlow(stored, list)
     const crew = list.length + plannedOf(f, list).length + earlierDoneOf(f, list).length
     const isWorking = list.some(a => a.status === 'running')
     const crewButton = (
