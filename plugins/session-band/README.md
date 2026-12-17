@@ -13,7 +13,28 @@ The warning is posted by a small helper app, built once on your Mac (needs Xcode
 plugins/session-band/notifier/build.sh
 ```
 
-It builds `notifier/Session Band.app` next to the script; on its first notification macOS asks whether to allow notifications from "Session Band". Build it in the folder the mod is loaded from, or copy the built app there. Without the helper (or on another OS) the mod falls back to Claude Code's own notification, which also reaches your phone over Remote Control but has no title or click-through; when you are already at the session that one is skipped and a toast says it instead.
+It builds `notifier/Session Band.app` next to the script; on its first notification macOS asks whether to allow notifications from "Session Band". Build it in the folder the mod is loaded from, or copy the built app there. Without the helper (or on Linux) the mod falls back to Claude Code's own notification, which also reaches your phone over Remote Control but has no title or click-through; when you are already at the session that one is skipped and a toast says it instead.
+
+## The notifier (Windows)
+
+On Windows the warning is a native toast notification with the same title and text, and nothing needs to be built or installed. The mod runs `notifier/notify-windows.ps1` with the built-in Windows PowerShell 5.1:
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File notifier/notify-windows.ps1
+```
+
+The title, text, replace tag and click-through link reach the script in the environment variables `SESSION_BAND_TITLE`, `SESSION_BAND_MESSAGE`, `SESSION_BAND_GROUP` and `SESSION_BAND_OPEN`, never on the command line. The script posts the toast through the `Windows.UI.Notifications` API under Windows PowerShell's own app id, so it appears as coming from "Windows PowerShell"; a later warning for the same session replaces the earlier one. In the desktop app, clicking the toast opens the session through its `claude://` link. `-ExecutionPolicy Bypass` applies to that one process only; where a group policy still blocks the script, or toasts from Windows PowerShell are turned off in Settings > System > Notifications, the mod logs one line to the debug log and falls back to Claude Code's own notification.
+
+To try it by hand:
+
+```powershell
+$env:SESSION_BAND_TITLE = 'project'; $env:SESSION_BAND_MESSAGE = 'Prompt cache expires in 10 min'
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File plugins/session-band/notifier/notify-windows.ps1
+```
+
+It exits 0 once the toast is posted, 64 when the title or text is missing, and 1 when posting failed.
+
+On Linux the mod uses Claude Code's own notification, as before.
 
 ## Commands
 

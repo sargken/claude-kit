@@ -126,6 +126,8 @@ const refresh = async ($: EngineInterface) => {
 
 // Built by notifier/build.sh (macOS): posts the warning under Claude's icon.
 const NOTIFIER = 'notifier/Session Band.app/Contents/MacOS/session-band-notifier'
+// Windows: a toast through PowerShell 5.1's built-in WinRT API, nothing to build.
+const NOTIFIER_WINDOWS = 'notifier/notify-windows.ps1'
 // The desktop app's id for a local Code session, as its claude:// links take it.
 const HOST_SESSION = /^local_[A-Za-z0-9-]{1,64}$/
 
@@ -147,14 +149,67 @@ const desktopSession = async ($: EngineInterface) => {
   return { id, title: typeof title === 'string' && title.trim() !== '' ? title.trim() : null }
 }
 
+// Claude Code's own notification, which also reaches the phone over Remote Control;
+// it is skipped while the person is at this session, and then a toast says it instead.
+const notifyFallback = async ($: EngineInterface, text: string) => {
+  const sent = await $.tool
+    .call({ tool: 'PushNotification', message: text, status: 'proactive' })
+    .catch(() => null)
+  const isDelivered =
+    sent !== null &&
+    sent.deny === undefined &&
+    sent.isError !== true &&
+    (sent.result.pushSent === true || sent.result.localSent === true)
+
+  if (!isDelivered) $.ui.toast(`⏳ ${text}`, { timeoutMs: 30000 })
+}
+
+// Windows: launches notifier/notify-windows.ps1 without waiting on it. The text goes
+// in environment variables, never on the command line, so nothing in it is parsed.
+// A failure is one debug log line, then the fallback notification.
+const notifyWindows = ($: EngineInterface, project: string, message: string, session: { id: string; title: string | null } | null, sessionId: string) => {
+  const argv = [
+    'powershell.exe',
+    '-NoProfile',
+    '-NonInteractive',
+    '-WindowStyle',
+    'Hidden',
+    '-ExecutionPolicy',
+    'Bypass',
+    '-File',
+    `${$.plugin.root}/${NOTIFIER_WINDOWS}`,
+  ]
+  const env: Record<string, string> = {
+    SESSION_BAND_TITLE: session?.title ? `${project} — ${session.title}` : project,
+    SESSION_BAND_MESSAGE: message,
+    SESSION_BAND_GROUP: `session-band-${session?.id ?? sessionId}`,
+    SESSION_BAND_OPEN: session ? `claude://code/continue?session=${session.id}` : '',
+  }
+  void $.process
+    .run(argv, { env, timeoutMs: 30_000 })
+    .then(
+      ran => (ran.exitCode === 0 ? null : `exit ${ran.exitCode}: ${ran.stderr.trim()}`),
+      (error: unknown) => String(error),
+    )
+    .then(async failure => {
+      if (failure === null) return
+      $.ui.log(`Windows toast failed (${failure})`, { to: 'debug' })
+      await notifyFallback($, `${project}: ${message}`)
+    })
+    .catch(() => undefined)
+}
+
 // The notifier's system notification, titled with the project and the session, which
-// opens this session when clicked. Without the notifier (not built, not macOS, or
-// notifications not allowed), Claude Code's own notification, which also reaches
-// the phone over Remote Control; it is skipped while the person is at this session,
-// and then a toast says it instead.
+// opens this session when clicked. Without the notifier (not built, not macOS or
+// Windows, or notifications not allowed), the fallback notification.
 const notifyCacheExpiry = async ($: EngineInterface, minutes: number) => {
-  const project = (await $.session.cwd()).split('/').filter(Boolean).pop() ?? 'session'
+  const project = (await $.session.cwd()).split(/[\\/]/).filter(Boolean).pop() ?? 'session'
   const message = `Prompt cache expires in ${minutes} min`
+
+  if ((await $.session.info()).platform === 'windows') {
+    notifyWindows($, project, message, await desktopSession($), await $.session.id())
+    return
+  }
 
   const notifier = `${$.plugin.root}/${NOTIFIER}`
   if (await $.fs.exists(notifier)) {
@@ -174,17 +229,7 @@ const notifyCacheExpiry = async ($: EngineInterface, minutes: number) => {
     if (ran?.exitCode === 0) return
   }
 
-  const text = `${project}: ${message}`
-  const sent = await $.tool
-    .call({ tool: 'PushNotification', message: text, status: 'proactive' })
-    .catch(() => null)
-  const isDelivered =
-    sent !== null &&
-    sent.deny === undefined &&
-    sent.isError !== true &&
-    (sent.result.pushSent === true || sent.result.localSent === true)
-
-  if (!isDelivered) $.ui.toast(`⏳ ${text}`, { timeoutMs: 30000 })
+  await notifyFallback($, `${project}: ${message}`)
 }
 
 export const register: Register = on => {
