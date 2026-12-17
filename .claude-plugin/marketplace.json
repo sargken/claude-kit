@@ -21,7 +21,7 @@
       "name": "session-band",
       "source": "./plugins/session-band",
       "description": "Mod: band above the prompt with turn, speed, cost, prompt cache countdown and context; notifies before the cache expires.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "category": "mod"
     }
   ]
