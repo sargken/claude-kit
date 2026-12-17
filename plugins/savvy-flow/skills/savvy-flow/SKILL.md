@@ -1,6 +1,6 @@
 ---
 name: savvy-flow
-description: Orchestrated delivery flow. The session model plans, owns design, delegates implementation to tiered worker subagents (savvy-fable / savvy-heavy / savvy-careful / savvy-medium / savvy-light) and adversarially reviews their output. Invoke with /savvy-flow <task>.
+description: Orchestrated delivery flow. The session model plans, owns design, delegates implementation to tiered worker subagents (savvy-fable / savvy-heavy / savvy-careful / savvy-medium / savvy-light, plus savvy-research / savvy-audit / savvy-chores) and adversarially reviews their output. Invoke with /savvy-flow <task>.
 argument-hint: <task description>
 ---
 
@@ -13,7 +13,7 @@ Task from the user: $ARGUMENTS
 ## 0. Preconditions
 
 - The flow is designed for a strong orchestrator model at high effort (Fable high is the reference setup). Do not try to detect or verify the session's model or effort — you cannot see the effort level. Whatever the session runs on is the user's deliberate choice; just orchestrate.
-- Worker agents must exist: `savvy-fable`, `savvy-heavy`, `savvy-careful`, `savvy-medium`, `savvy-light` (in `~/.claude/agents/`, or shipped with the savvy-flow plugin, in which case the Agent tool lists them as `savvy-flow:savvy-careful` and so on). If the Agent tool does not list them, stop and tell the user.
+- Worker agents must exist: `savvy-fable`, `savvy-heavy`, `savvy-careful`, `savvy-medium`, `savvy-light`, `savvy-research`, `savvy-audit`, `savvy-chores` (in `~/.claude/agents/`, or shipped with the savvy-flow plugin, in which case the Agent tool lists them as `savvy-flow:savvy-careful` and so on). If the Agent tool does not list them, stop and tell the user.
 
 ## Progress bar
 
@@ -75,11 +75,16 @@ Pick the cheapest tier that will get the task right the first time. Two axes: **
 | Careful | `savvy-careful` | Opus / high | "Do it right": the approach is clear but execution is delicate. Multi-file refactors, fixes that must preserve invariants, logic with many edge cases, concurrency |
 | Medium | `savvy-medium` | Opus / medium | Standard feature work, bug fixes with a known cause, changes confined to a few files with clear requirements |
 | Light | `savvy-light` | Sonnet / medium | Mechanical edits, renames, boilerplate, config, small isolated fixes, running builds/tests and reporting |
+| Research | `savvy-research` | Sonnet / high | Web and document research: specs, datasheets, manuals, standards, version facts, gathered into cited tables with confidence. Reads only; edits no project files |
+| Audit | `savvy-audit` | Opus / high, read-only | Adversarial review of finished or merged work against the decisions and standing rules; measures and runs read-only checks; reports findings with evidence. Edit tools disabled |
+| Chores | `savvy-chores` | Haiku | Routine, no-judgment steps: push branches, open or edit PRs and issues from given text, run named checks and report, remove finished worktrees. Stops on any error |
 
 Heuristics:
 - Uncertain between two tiers → take the higher one. Exception: Fable is a reserve tier; pick it only when the task clearly meets its criteria, otherwise Heavy.
 - Heavy vs Careful is about the kind of difficulty, not the amount: insight needed → Heavy; thoroughness needed → Careful. A task that needs both is two tasks: Heavy investigates and produces a precise brief, Careful implements it.
 - A task that is mostly investigation with an unclear outcome is Heavy; split "investigate" and "implement" if the investigation result changes the plan.
+- Research is never Heavy: open web and document lookups go to Research; comparing what was found against the project (deciding a variant, judging a model) goes to Medium. Reviews of finished work go to Audit, not Heavy.
+- Routine git and tracker steps with no decisions go to Chores rather than Light.
 - Never delegate final judgment (section 5) to any tier. Design is delegated only as section 2 allows: to `savvy-fable`, on the user's explicit request.
 
 ## 4. Delegate

@@ -14,6 +14,9 @@ An orchestrated delivery flow for Claude Code. Run `/savvy-flow <task>` (`/savvy
   | `savvy-careful` | Opus / high | delicate but well-understood changes |
   | `savvy-medium` | Opus / medium | standard feature work |
   | `savvy-light` | Sonnet / medium | mechanical edits, builds, tests |
+  | `savvy-research` | Sonnet / high | web and document research, cited, read-only |
+  | `savvy-audit` | Opus / high, read-only | reviews of finished work |
+  | `savvy-chores` | Haiku | push, PRs, issues, running named checks |
 
   `savvy-fable` runs on the Fable model; without access to it, change `model:` in `agents/savvy-fable.md` (say, to `opus`).
 
