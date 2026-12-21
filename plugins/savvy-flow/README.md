@@ -13,10 +13,11 @@ An orchestrated delivery flow for Claude Code. Run `/savvy-flow <task>` (`/savvy
   | `savvy-heavy` | Opus 5.6 / xhigh | unfamiliar code, unclear root cause |
   | `savvy-careful` | Opus 5.6 / high | delicate but well-understood changes |
   | `savvy-medium` | Opus 5.6 / medium | standard feature work |
+  | `savvy-steady` | Sonnet 5.6 / high | fully specified features, tests, data and docs that follow a pattern |
   | `savvy-light` | Sonnet 5.6 / medium | mechanical edits, builds, tests |
   | `savvy-research` | Sonnet 5.6 / high | web and document research, cited, read-only |
   | `savvy-audit` | Opus 5.6 / high, read-only | reviews of finished work |
-  | `savvy-chores` | Haiku | push, PRs, issues, running named checks |
+  | `savvy-chores` | Haiku 5.5 / medium | push, PRs, issues, running named checks |
 
   `savvy-fable` runs on the Fable model; without access to it, change `model:` in `agents/savvy-fable.md` (say, to `opus`).
 

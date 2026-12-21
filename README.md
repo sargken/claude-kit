@@ -12,6 +12,15 @@ savvy-flow and savvy-progress work on their own and light up together: with both
 
 ## Install
 
+### On Windows, everything in one step
+
+```powershell
+git clone https://github.com/sargken/claude-kit.git "$HOME\claude-kit"
+powershell -ExecutionPolicy Bypass -File "$HOME\claude-kit\install.ps1"
+```
+
+This installs the skill, the workers and both mods, and backs up what it replaces. To update later, run `git -C "$HOME\claude-kit" pull`, then the second line again. Restart Claude Code afterwards.
+
 ### From the marketplace
 
 In Claude Code:
