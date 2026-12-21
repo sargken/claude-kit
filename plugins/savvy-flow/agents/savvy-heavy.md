@@ -1,7 +1,7 @@
 ---
 name: savvy-heavy
 description: Savvy-flow heavy worker (Opus, xhigh effort). Unfamiliar or messy code, multi-file changes, tricky logic, non-obvious architecture, root-cause debugging. Spawned only by the /savvy-flow orchestrator.
-model: opus
+model: claude-opus-5-6
 effort: xhigh
 ---
 

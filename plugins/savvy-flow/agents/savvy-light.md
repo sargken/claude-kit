@@ -1,7 +1,7 @@
 ---
 name: savvy-light
 description: Savvy-flow light worker (Sonnet, medium effort). Mechanical edits, renames, boilerplate, config changes, small isolated fixes, running builds/tests and reporting. Spawned only by the /savvy-flow orchestrator.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 ---
 

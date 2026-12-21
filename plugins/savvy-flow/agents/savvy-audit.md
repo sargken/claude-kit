@@ -1,7 +1,7 @@
 ---
 name: savvy-audit
 description: Savvy-flow audit worker (Opus, high effort, read-only). Adversarial review of finished or merged work - checks it against the decisions and standing rules, measures and runs read-only checks, and reports findings with evidence. Never changes a project. Spawned only by the /savvy-flow orchestrator.
-model: opus
+model: claude-opus-5-6
 effort: high
 disallowedTools: Edit, NotebookEdit
 ---
