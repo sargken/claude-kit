@@ -1,6 +1,6 @@
 ---
 name: savvy-flow
-description: Orchestrated delivery flow. The session model plans, owns design, delegates implementation to tiered worker subagents (savvy-fable / savvy-heavy / savvy-careful / savvy-medium / savvy-steady / savvy-light, plus savvy-research / savvy-audit / savvy-chores) and adversarially reviews their output. Invoke with /savvy-flow <task>.
+description: Orchestrated delivery flow. The session model plans, owns design, delegates implementation to tiered worker subagents (savvy-fable / savvy-max / savvy-heavy / savvy-careful / savvy-medium / savvy-steady / savvy-light, plus savvy-research / savvy-audit / savvy-chores) and adversarially reviews their output. Invoke with /savvy-flow <task>.
 argument-hint: <task description>
 ---
 
@@ -13,7 +13,7 @@ Task from the user: $ARGUMENTS
 ## 0. Preconditions
 
 - The flow is designed for a strong orchestrator model at high effort (Fable high is the reference setup). Do not try to detect or verify the session's model or effort — you cannot see the effort level. Whatever the session runs on is the user's deliberate choice; just orchestrate.
-- Worker agents must exist: `savvy-fable`, `savvy-heavy`, `savvy-careful`, `savvy-medium`, `savvy-steady`, `savvy-light`, `savvy-research`, `savvy-audit`, `savvy-chores` (in `~/.claude/agents/`, or shipped with the savvy-flow plugin, in which case the Agent tool lists them as `savvy-flow:savvy-careful` and so on). If the Agent tool does not list them, stop and tell the user.
+- Worker agents must exist: `savvy-fable`, `savvy-max`, `savvy-heavy`, `savvy-careful`, `savvy-medium`, `savvy-steady`, `savvy-light`, `savvy-research`, `savvy-audit`, `savvy-chores` (in `~/.claude/agents/`, or shipped with the savvy-flow plugin, in which case the Agent tool lists them as `savvy-flow:savvy-careful` and so on). If the Agent tool does not list them, stop and tell the user.
 
 ## Progress bar
 
@@ -70,7 +70,8 @@ Pick the cheapest tier that will get the task right the first time. Two axes: **
 
 | Tier | Agent | Model / effort | Use for |
 |------|-------|----------------|---------|
-| Fable | `savvy-fable` | Fable / high | "Hardest problems": very complex logic (subtle algorithms, concurrency, many interacting states), hard bugs that resist ordinary debugging or survived a Heavy investigation; targeted design features, only when the user asks (section 2) |
+| Fable | `savvy-fable` | Fable / high | "Last resort": a problem Max did not solve, or one the user asks to send to Fable; targeted design features, only when the user asks (section 2) |
+| Max | `savvy-max` | Opus / max | "Hardest problems": a hard bug or design problem that survived a Heavy run; very complex logic (subtle algorithms, concurrency, many interacting states) where a wrong answer would be expensive to undo |
 | Heavy | `savvy-heavy` | Opus / xhigh | "Understand and find": unfamiliar or messy code, unclear root cause, non-obvious architecture, large contexts, anything where a wrong first approach is expensive |
 | Careful | `savvy-careful` | Opus / high | "Do it right": the approach is clear but execution is delicate. Multi-file refactors, fixes that must preserve invariants, logic with many edge cases, concurrency |
 | Medium | `savvy-medium` | Opus / medium | Standard feature work, bug fixes with a known cause, changes confined to a few files with clear requirements |
@@ -81,7 +82,8 @@ Pick the cheapest tier that will get the task right the first time. Two axes: **
 | Chores | `savvy-chores` | Haiku | Routine, no-judgment steps: push branches, open or edit PRs and issues from given text, run named checks and report, remove finished worktrees. Stops on any error |
 
 Heuristics:
-- Uncertain between two tiers → take the higher one. Exception: Fable is a reserve tier; pick it only when the task clearly meets its criteria, otherwise Heavy.
+- Uncertain between two tiers → take the higher one. Exception: Max and Fable are reserve tiers; pick one only when the task clearly meets its criteria, otherwise Heavy.
+- Heavy → Max → Fable is an escalation order: go up only when the tier below fell short, or straight to Max when a wrong answer would be expensive to undo. Max puts no limit on token spending and may gain little over xhigh, so never use it by default. When escalating, put what the earlier run tried and why it failed in the brief.
 - Heavy vs Careful is about the kind of difficulty, not the amount: insight needed → Heavy; thoroughness needed → Careful. A task that needs both is two tasks: Heavy investigates and produces a precise brief, Careful implements it.
 - Steady vs Medium is about decisions, not size: if the worker only has to follow the brief and a named pattern, Steady, at about half the token price; if it has to choose an approach or interpret requirements, Medium. Steady vs Light: more than a few files, or real logic to write and test, is Steady.
 - A task that is mostly investigation with an unclear outcome is Heavy; split "investigate" and "implement" if the investigation result changes the plan.

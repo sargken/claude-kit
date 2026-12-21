@@ -60,7 +60,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
 
   test(`${surface}: every worker tier is drawn with its name and model`, async ($, on) => {
     on('ui.open', () => ({ value: { isPlaced: true } }))
-    const tiers = { heavy: 'Opus 5.6', steady: 'Sonnet 5.6', research: 'Sonnet 5.6', audit: 'Opus 5.6', chores: 'Haiku 5.5' }
+    const tiers = { fable: 'Fable 5.2', max: 'Opus 5.6 · max', heavy: 'Opus 5.6', steady: 'Sonnet 5.6', research: 'Sonnet 5.6', audit: 'Opus 5.6', chores: 'Haiku 5.5' }
     const tasks = Object.keys(tiers).map((tier, i) => ({ title: `Task ${i}`, tier }))
     await $.tool.call({ tool: PROGRESS, title: 'All tiers', phase: 'delegate', tasks } as never)
     const ui = await $.ui.mount({ plugin: PLUGIN, surface, component: 'Pane', requestId: 'savvy-agents', props: pane })
