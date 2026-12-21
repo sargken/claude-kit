@@ -9,7 +9,8 @@ An orchestrated delivery flow for Claude Code. Run `/savvy-flow <task>` (`/savvy
 
   | Agent | Model / effort | For |
   | --- | --- | --- |
-  | `savvy-fable` | Fable / high | the hardest logic and bugs; design features on request |
+  | `savvy-fable` | Fable 5.2 / high | last resort when max falls short; design features on request |
+  | `savvy-max` | Opus 5.6 / max | hard problems heavy did not solve; costly-to-undo work |
   | `savvy-heavy` | Opus 5.6 / xhigh | unfamiliar code, unclear root cause |
   | `savvy-careful` | Opus 5.6 / high | delicate but well-understood changes |
   | `savvy-medium` | Opus 5.6 / medium | standard feature work |
@@ -19,7 +20,7 @@ An orchestrated delivery flow for Claude Code. Run `/savvy-flow <task>` (`/savvy
   | `savvy-audit` | Opus 5.6 / high, read-only | reviews of finished work |
   | `savvy-chores` | Haiku 5.5 / medium | push, PRs, issues, running named checks |
 
-  `savvy-fable` runs on the Fable model; without access to it, change `model:` in `agents/savvy-fable.md` (say, to `opus`).
+  `savvy-fable` runs on the Fable 5.2 model; without access to it, change `model:` in `agents/savvy-fable.md` (say, to `opus`).
 
 ## With savvy-progress
 
