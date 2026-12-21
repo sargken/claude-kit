@@ -383,10 +383,10 @@ const colorOf = (tier: string): string => TIER_COLOR[tier] ?? '#888780'
 
 const TIER_MODEL: Record<string, [model: string, effort: string]> = {
   fable: ['Fable', 'high'],
-  heavy: ['Opus', 'xhigh'],
-  careful: ['Opus', 'high'],
-  medium: ['Opus', 'medium'],
-  light: ['Sonnet', 'medium'],
+  heavy: ['Opus 5.6', 'xhigh'],
+  careful: ['Opus 5.6', 'high'],
+  medium: ['Opus 5.6', 'medium'],
+  light: ['Sonnet 5.6', 'medium'],
 }
 
 // "Opus · xhigh", with the effort word in the panel's language; '' for an unknown tier.
@@ -409,9 +409,9 @@ const PRICES: [RegExp, Price][] = [
   [/(fable|mythos)-5-2/, [8, 40, 0.2, 16]],
   [/(fable|mythos)-5-1/, [10, 50, 0.25, 20]],
   [/fable|mythos/, [10, 50, 1, 20]],
-  [/opus-5-5/, [4, 20, 0.2, 8]],
+  [/opus-5-[56]/, [4, 20, 0.2, 8]],
   [/opus/, [5, 25, 0.5, 10]],
-  [/sonnet-5-5/, [2, 10, 0.1, 4]],
+  [/sonnet-5-[56]/, [2, 10, 0.1, 4]],
   [/sonnet-5/, [2, 10, 0.2, 4]],
   [/sonnet/, [3, 15, 0.3, 6]],
   [/haiku-5-5/, [0.1, 0.5, 0.01, 0.2]],

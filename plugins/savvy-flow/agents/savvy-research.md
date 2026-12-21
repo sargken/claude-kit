@@ -1,7 +1,7 @@
 ---
 name: savvy-research
 description: Savvy-flow research worker (Sonnet, high effort). Web and document research - specs, datasheets, manuals, standards, reference photos, prices, version facts - gathered into cited tables with confidence. Reads; does not edit project files. Spawned only by the /savvy-flow orchestrator.
-model: sonnet
+model: claude-sonnet-5-6
 effort: high
 ---
 
