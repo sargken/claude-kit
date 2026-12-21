@@ -58,6 +58,19 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(drawn).not.toContain('[object')
   })
 
+  test(`${surface}: every worker tier is drawn with its name and model`, async ($, on) => {
+    on('ui.open', () => ({ value: { isPlaced: true } }))
+    const tiers = { heavy: 'Opus 5.6', steady: 'Sonnet 5.6', research: 'Sonnet 5.6', audit: 'Opus 5.6', chores: 'Haiku 5.5' }
+    const tasks = Object.keys(tiers).map((tier, i) => ({ title: `Task ${i}`, tier }))
+    await $.tool.call({ tool: PROGRESS, title: 'All tiers', phase: 'delegate', tasks } as never)
+    const ui = await $.ui.mount({ plugin: PLUGIN, surface, component: 'Pane', requestId: 'savvy-agents', props: pane })
+    const svgs = (await ui.findAll({ type: 'Svg' })).map(el => String(el.props.source))
+    const texts = (await ui.findAll({ type: 'Text' })).map(el => JSON.stringify(el))
+    for (const [tier, model] of Object.entries(tiers)) {
+      expect([...svgs, ...texts].some(row => row.includes(tier) && row.includes(model))).toBe(true)
+    }
+  })
+
   // The stored title is clipped, so the incoming one is clipped before the two are compared.
   test(`${surface}: a title past the cap is still the same flow`, async ($, on) => {
     on('ui.open', () => ({ value: { isPlaced: true } }))

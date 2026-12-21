@@ -22,7 +22,7 @@ const STEP_BRIEF = `
 Progress reporting: before any other work, call \`${STEP_TOOL}\` with \`total\` (your plan in 3-8 steps) and \`done: 0\`; call it again with \`done\` and a few-word \`note\` as each step finishes. It only draws a progress bar.`
 const PANE = 'savvy-agents'
 const PHASES: readonly Phase[] = ['plan', 'design', 'delegate', 'review', 'close']
-const TIERS: readonly string[] = ['fable', 'heavy', 'careful', 'medium', 'light']
+const TIERS: readonly string[] = ['fable', 'heavy', 'careful', 'medium', 'steady', 'light', 'research', 'audit', 'chores']
 // The tools' schemas are advice to the model, not a check: what a call may ask
 // the band and the panel to draw is bounded here.
 const MAX_TASKS = 200
@@ -75,7 +75,7 @@ const STRINGS = {
     review: 'Review',
     busy: 'running',
     ctx: 'ctx',
-    tier: { light: 'light', medium: 'medium', careful: 'careful', heavy: 'heavy', fable: 'fable', other: 'other' },
+    tier: { light: 'light', steady: 'steady', medium: 'medium', careful: 'careful', heavy: 'heavy', fable: 'fable', research: 'research', audit: 'audit', chores: 'chores', other: 'other' },
     effort: { low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh', max: 'max' },
   },
   ru: {
@@ -106,7 +106,7 @@ const STRINGS = {
     review: 'Ревью',
     busy: 'в работе',
     ctx: 'ctx',
-    tier: { light: 'light', medium: 'medium', careful: 'careful', heavy: 'heavy', fable: 'fable', other: 'other' },
+    tier: { light: 'light', steady: 'steady', medium: 'medium', careful: 'careful', heavy: 'heavy', fable: 'fable', research: 'research', audit: 'audit', chores: 'chores', other: 'other' },
     effort: { low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh', max: 'max' },
   },
   he: {
@@ -137,7 +137,7 @@ const STRINGS = {
     review: 'בדיקה',
     busy: 'בעבודה',
     ctx: 'הקשר',
-    tier: { light: 'קל', medium: 'בינוני', careful: 'זהיר', heavy: 'כבד', fable: 'פייבל', other: 'אחר' },
+    tier: { light: 'קל', steady: 'יציב', medium: 'בינוני', careful: 'זהיר', heavy: 'כבד', fable: 'פייבל', research: 'מחקר', audit: 'ביקורת', chores: 'שגרה', other: 'אחר' },
     effort: { low: 'נמוך', medium: 'בינוני', high: 'גבוה', xhigh: 'גבוה מאוד', max: 'מקסימלי' },
   },
 } as const
@@ -374,7 +374,11 @@ const TIER_COLOR: Record<string, string> = {
   heavy: '#D85A30',
   careful: '#BA7517',
   medium: '#378ADD',
+  steady: '#2A9DA8',
   light: '#1D9E75',
+  research: '#B0569B',
+  audit: '#C2415B',
+  chores: '#7C8A3A',
   other: '#888780',
 }
 
@@ -386,7 +390,11 @@ const TIER_MODEL: Record<string, [model: string, effort: string]> = {
   heavy: ['Opus 5.6', 'xhigh'],
   careful: ['Opus 5.6', 'high'],
   medium: ['Opus 5.6', 'medium'],
+  steady: ['Sonnet 5.6', 'high'],
   light: ['Sonnet 5.6', 'medium'],
+  research: ['Sonnet 5.6', 'high'],
+  audit: ['Opus 5.6', 'high'],
+  chores: ['Haiku 5.5', 'medium'],
 }
 
 // "Opus · xhigh", with the effort word in the panel's language; '' for an unknown tier.
